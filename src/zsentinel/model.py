@@ -4,12 +4,12 @@
 считаются враждебными: проверка диапазонов и длин происходит при декодировании.
 """
 
-from typing import Annotated, Literal
+from typing import Annotated, Final, Literal
 
 import msgspec
 
 SCHEMA_VERSION = 1
-FORMAT_NAME = "zsentinel-events"
+FORMAT_NAME: Final[Literal["zsentinel-events"]] = "zsentinel-events"
 
 # Наибольшее целое, которое JavaScript хранит без потери точности: 2**53 - 1.
 # Фронтенд читает те же числа, поэтому ограничиваем ими и время, и seq.
