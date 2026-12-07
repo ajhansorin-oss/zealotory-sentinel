@@ -10,3 +10,4 @@ build/
 *.egg-info/
 # raw captures may contain sensitive data; keep them out of git
 captures/
+.pytest_tmp/

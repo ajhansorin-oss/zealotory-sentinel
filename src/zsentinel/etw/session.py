@@ -55,21 +55,30 @@ class EtwSession:
     def __init__(self, name: str) -> None:
         self._name = name
         self._running = False
+        self._handle = 0
 
     @property
     def name(self) -> str:
         return self._name
 
+    @property
+    def handle(self) -> int:
+        """Handle сессии из StartTraceW. Нужен для EnableTraceEx2."""
+        if not self._running:
+            raise RuntimeError("session is not running")
+        return self._handle
+
     def start(self) -> None:
         if self._running:
             raise RuntimeError("session already started")
-        code, _handle = start_trace(self._name, PropertiesBuffer(self._name))
+        code, handle = start_trace(self._name, PropertiesBuffer(self._name))
         if code == ERROR_ALREADY_EXISTS:
             # Сессия с таким именем осталась от упавшего запуска: убираем и пробуем снова.
             _control(self._name, EVENT_TRACE_CONTROL_STOP)
-            code, _handle = start_trace(self._name, PropertiesBuffer(self._name))
+            code, handle = start_trace(self._name, PropertiesBuffer(self._name))
         if code != ERROR_SUCCESS:
             raise EtwError("StartTraceW", code)
+        self._handle = handle
         self._running = True
         atexit.register(self.stop)
 
