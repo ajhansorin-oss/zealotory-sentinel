@@ -1,0 +1,5 @@
+{"format":"zsentinel-events","schema_version":1,"created_us":1760000000000000,"note":"sample: cmd starts whoami"}
+{"type":"process_start","seq":1,"ts_us":1760000000000000,"process":{"pid":4242,"start_us":1760000000000000},"parent_pid":1000,"image_path":"C:\\Windows\\System32\\cmd.exe","creator_pid":1000,"command_line":"cmd.exe /c whoami"}
+{"type":"process_start","seq":2,"ts_us":1760000000100000,"process":{"pid":4300,"start_us":1760000000100000},"parent_pid":4242,"image_path":"C:\\Windows\\System32\\whoami.exe","creator_pid":4242,"command_line":"whoami"}
+{"type":"process_stop","seq":3,"ts_us":1760000000200000,"process":{"pid":4300,"start_us":1760000000100000},"exit_code":0}
+{"type":"process_stop","seq":4,"ts_us":1760000000300000,"process":{"pid":4242,"start_us":1760000000000000},"exit_code":0}
