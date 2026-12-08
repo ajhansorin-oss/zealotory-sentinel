@@ -23,6 +23,10 @@ TimestampUs = SafeInt
 PathStr = Annotated[str, msgspec.Meta(max_length=32767)]
 CommandLineStr = Annotated[str, msgspec.Meta(max_length=32767)]
 NoteStr = Annotated[str, msgspec.Meta(max_length=1000)]
+# SID вида S-1-16-12288.
+SidStr = Annotated[str, msgspec.Meta(max_length=100, pattern=r"^S-1-[0-9]+(-[0-9]+)*$")]
+# Адрес в памяти строкой: адреса ядра не помещаются в безопасное целое.
+HexAddress = Annotated[str, msgspec.Meta(max_length=18, pattern=r"^0x[0-9a-f]{1,16}$")]
 
 
 class ProcessKey(msgspec.Struct, frozen=True, kw_only=True, gc=False):
@@ -40,11 +44,16 @@ class _EventBase(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_field
 
 
 class ProcessStart(_EventBase, frozen=True, tag="process_start"):
-    process: ProcessKey
-    parent_pid: U32
-    image_path: PathStr
-    creator_pid: U32 | None = None
-    command_line: CommandLineStr | None = None
+    process: ProcessKey  # новый процесс
+    parent_pid: U32  # родитель, заявленный в полях события (ParentProcessID)
+    image_path: PathStr  # пока как есть из ETW: NT-путь \Device\HarddiskVolumeN\...
+    creator_pid: U32 | None = None  # PID из заголовка ETW-события
+    command_line: CommandLineStr | None = None  # в Kernel-Process такого поля нет
+    process_seq: SafeInt | None = None  # ProcessSequenceNumber
+    parent_process_seq: SafeInt | None = None  # ParentProcessSequenceNumber
+    session_id: U32 | None = None
+    integrity_sid: SidStr | None = None  # MandatoryLabel, например S-1-16-8192
+    is_elevated: bool | None = None
 
 
 class ProcessStop(_EventBase, frozen=True, tag="process_stop"):
@@ -52,8 +61,15 @@ class ProcessStop(_EventBase, frozen=True, tag="process_stop"):
     exit_code: U32 | None = None
 
 
+class ImageLoad(_EventBase, frozen=True, tag="image_load"):
+    pid: U32  # в событии нет времени создания: ключ процесса соберёт этап 2
+    image_base: HexAddress
+    image_size: SafeInt
+    image_path: PathStr
+
+
 # Объединение всех видов событий. Новые виды добавляем сюда.
-Event = ProcessStart | ProcessStop
+Event = ProcessStart | ProcessStop | ImageLoad
 
 
 class FileHeader(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
